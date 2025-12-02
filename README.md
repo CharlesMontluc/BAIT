@@ -218,3 +218,4 @@ For issues and feature requests, please create a GitHub issue.
 ---
 
 Built with ❤️ for connecting talent with opportunities
+# Deployed
