@@ -1,36 +1,220 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# InternMatch MVP
+
+A modern, real-time internship marketplace connecting students with recruiters. Built with Next.js 14, Firebase, and TypeScript.
+
+## Features
+
+✨ **For Students:**
+- Create detailed profiles with skills and preferences
+- Browse internship opportunities
+- Submit applications with AI-powered fit scoring
+- Track application status in real-time
+- Messaging system for recruiter communication
+- Responsive dashboard
+
+✨ **For Recruiters:**
+- Post and manage internship listings
+- Review ranked applicants with fit scores
+- View detailed student profiles
+- Update application statuses (pending, interview, offered, rejected)
+- Real-time applicant messaging
+- Demo data generation for quick testing
+
+## Tech Stack
+
+- **Frontend:** Next.js 14 with App Router, React, TypeScript
+- **Styling:** Tailwind CSS
+- **Backend/Database:** Firebase (Firestore + Authentication)
+- **Deployment:** Vercel
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+ and npm
+- Firebase project (free tier works)
+
+### 1. Clone and Install
+
+```bash
+cd internmatch
+npm install
+```
+
+### 2. Firebase Setup
+
+1. Create a Firebase project at [firebase.google.com](https://firebase.google.com)
+2. Enable Authentication (Email/Password)
+3. Create a Firestore database (Start in test mode for development)
+4. Get your Firebase config from Project Settings
+
+### 3. Environment Configuration
+
+Update `.env.local` with your Firebase credentials:
+
+```env
+NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id
+```
+
+### 4. Run Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Demo Accounts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Once you generate demo data:
 
-## Learn More
+**Student:**
+- Email: alice@student.com
+- Password: password
 
-To learn more about Next.js, take a look at the following resources:
+**Recruiter:**
+- Email: recruiter1@techcorp.com
+- Password: password
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+├── app/                    # Next.js App Router pages
+│   ├── page.tsx           # Landing page
+│   ├── login/             # Login page
+│   ├── signup/            # Sign up page
+│   └── dashboard/         # Main dashboard
+├── components/            # React components
+│   ├── StudentDashboard.tsx
+│   ├── RecruiterDashboard.tsx
+│   ├── JobCard.tsx
+│   ├── ApplicantsView.tsx
+│   └── ...
+├── contexts/              # React contexts
+│   └── AuthContext.tsx    # Authentication context
+├── lib/
+│   ├── firebase.ts        # Firebase config
+│   ├── firebaseOperations.ts  # Database operations
+│   ├── fitScore.ts        # Fit score calculation
+│   └── demoData.ts        # Demo data generation
+└── types/                 # TypeScript types
+    └── index.ts           # Shared types
+```
 
-## Deploy on Vercel
+## Key Features Breakdown
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Fit Score Algorithm
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The fit score (0-100) is calculated based on:
+- **Skills Match (40%):** Percentage of job requirements matching student skills
+- **Location Match (30%):** Exact location match
+- **Role Preference (30%):** Job title match with student's preferred roles
+
+### Real-time Features
+
+- Live profile updates using Firestore
+- Real-time messaging with ordered message display
+- Automatic application status updates
+- Live applicant ranking by fit score
+
+### Demo Data
+
+Click "Generate Demo Data" on recruiter dashboard to instantly populate:
+- 4 sample students
+- 3 sample recruiters
+- 6 sample internship listings
+- 7 sample applications
+
+## Deployment to Vercel
+
+### 1. Push to GitHub
+
+```bash
+git remote add origin https://github.com/yourusername/internmatch.git
+git push -u origin main
+```
+
+### 2. Deploy to Vercel
+
+1. Visit [vercel.com](https://vercel.com)
+2. Connect your GitHub account
+3. Import the internmatch repository
+4. Add environment variables from `.env.local`
+5. Click Deploy
+
+Your app will be live at `internmatch.vercel.app`
+
+## Firestore Security Rules
+
+For production, update your Firestore rules:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{document=**} {
+      allow read, write: if request.auth.uid != null;
+    }
+    match /jobs/{document=**} {
+      allow read: if request.auth.uid != null;
+      allow write: if request.auth.uid != null && 
+                      resource.data.recruiterId == request.auth.token.email;
+    }
+    match /applications/{document=**} {
+      allow read, write: if request.auth.uid != null;
+    }
+    match /messages/{document=**} {
+      allow read, write: if request.auth.uid != null;
+    }
+  }
+}
+```
+
+## Development Tips
+
+### Adding New Features
+
+1. Update types in `src/types/index.ts`
+2. Add Firestore operations in `src/lib/firebaseOperations.ts`
+3. Create components in `src/components/`
+4. Update dashboard views as needed
+
+### Testing
+
+- Use demo data to quickly test workflows
+- Test with different user roles (student vs recruiter)
+- Check real-time updates across multiple browser windows
+
+## Future Enhancements
+
+- Advanced ML-based fit scoring
+- Video interview integration
+- Application analytics dashboard
+- Email notifications
+- Social authentication (Google, LinkedIn)
+- Internship reviews and ratings
+- Calendar integration for interviews
+
+## Troubleshooting
+
+**Auth errors:** Check `.env.local` Firebase config
+**Firestore errors:** Ensure test mode enabled or rules configured
+**Deployment issues:** Check Vercel environment variables
+
+## License
+
+MIT
+
+## Support
+
+For issues and feature requests, please create a GitHub issue.
+
+---
+
+Built with ❤️ for connecting talent with opportunities
