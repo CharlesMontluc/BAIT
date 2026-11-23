@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { JobPosting } from '@/types';
+import { JobPosting, RecruiterProfile } from '@/types';
 import { createJobPosting } from '@/lib/firebaseOperations';
 
 interface JobListingsProps {
   jobs: JobPosting[];
-  recruiter: any;
+  recruiter: RecruiterProfile;
   onJobCreated: () => void;
 }
 

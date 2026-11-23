@@ -4,14 +4,13 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getRecruiterJobs, getJobApplications } from '@/lib/firebaseOperations';
 import { generateDemoData } from '@/lib/demoData';
-import { JobPosting, Application } from '@/types';
+import { JobPosting, Application, RecruiterProfile } from '@/types';
 import JobListings from './JobListings';
 import ApplicantsView from './ApplicantsView';
-import Link from 'next/link';
 
 type TabType = 'jobs' | 'applicants' | 'inbox';
 
-export default function RecruiterDashboard({ recruiter }: any) {
+export default function RecruiterDashboard({ recruiter }: { recruiter: RecruiterProfile }) {
   const { logOut } = useAuth();
   const [activeTab, setActiveTab] = useState<TabType>('jobs');
   const [jobs, setJobs] = useState<JobPosting[]>([]);

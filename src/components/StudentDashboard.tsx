@@ -3,15 +3,14 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getAllJobPostings, getStudentApplications } from '@/lib/firebaseOperations';
-import { JobPosting, Application } from '@/types';
+import { JobPosting, Application, StudentProfile } from '@/types';
 import JobCard from './JobCard';
 import ApplicationsView from './ApplicationsView';
 import InboxView from './InboxView';
-import Link from 'next/link';
 
 type TabType = 'browse' | 'applications' | 'inbox';
 
-export default function StudentDashboard({ student }: any) {
+export default function StudentDashboard({ student }: { student: StudentProfile }) {
   const { logOut } = useAuth();
   const [activeTab, setActiveTab] = useState<TabType>('browse');
   const [jobs, setJobs] = useState<JobPosting[]>([]);

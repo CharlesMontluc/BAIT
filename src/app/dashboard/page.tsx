@@ -1,5 +1,6 @@
 'use client';
 
+import type { StudentProfile, RecruiterProfile } from '@/types';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
@@ -38,8 +39,8 @@ export default function Dashboard() {
   }
 
   return userProfile.role === 'student' ? (
-    <StudentDashboard student={userProfile as any} />
+    <StudentDashboard student={userProfile as StudentProfile} />
   ) : (
-    <RecruiterDashboard recruiter={userProfile as any} />
+    <RecruiterDashboard recruiter={userProfile as RecruiterProfile} />
   );
 }
