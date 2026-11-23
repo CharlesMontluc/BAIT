@@ -1,221 +1,62 @@
-# InternMatch MVP
+# InternMatch
 
-A modern, real-time internship marketplace connecting students with recruiters. Built with Next.js 14, Firebase, and TypeScript.
+An internship marketplace where students apply to offers and recruiters see applicants ranked by how well they fit the role.
+School project (AIDAMS, CentraleSupélec × ESSEC, 2025).
+
+Built with **Next.js** (App Router), **React**, **TypeScript**, **Tailwind CSS** and **Firebase** (Authentication + Firestore).
 
 ## Features
 
-✨ **For Students:**
-- Create detailed profiles with skills and preferences
-- Browse internship opportunities
-- Submit applications with AI-powered fit scoring
-- Track application status in real-time
-- Messaging system for recruiter communication
-- Responsive dashboard
+**Students**
+- Sign up with a profile: skills, location, preferred roles, availability
+- Browse open internships and apply in one click
+- Follow each application's status (pending, interview, offered, rejected)
+- Message recruiters from an inbox
 
-✨ **For Recruiters:**
-- Post and manage internship listings
-- Review ranked applicants with fit scores
-- View detailed student profiles
-- Update application statuses (pending, interview, offered, rejected)
-- Real-time applicant messaging
-- Demo data generation for quick testing
+**Recruiters**
+- Post and manage internship offers
+- See applicants **sorted by fit score**, with the breakdown for each
+- Open a student's full profile and move them through the pipeline
+- Generate demo students, companies and offers in one click to try the app
 
-## Tech Stack
+## How the fit score works
 
-- **Frontend:** Next.js 14 with App Router, React, TypeScript
-- **Styling:** Tailwind CSS
-- **Backend/Database:** Firebase (Firestore + Authentication)
-- **Deployment:** Vercel
+Each application gets a transparent score out of 100 ([`src/lib/fitScore.ts`](src/lib/fitScore.ts)):
 
-## Getting Started
+| Part | Points | Rule |
+| --- | --- | --- |
+| Skills | 0–40 | share of the offer's requirements found in the student's skills |
+| Location | 0 or 30 | student and offer in the same city |
+| Role | 0 or 30 | offer title matches one of the student's preferred roles |
 
-### Prerequisites
+It is deliberately simple and explainable: a recruiter can see exactly why a candidate ranks where they do.
 
-- Node.js 18+ and npm
-- Firebase project (free tier works)
-
-### 1. Clone and Install
-
-```bash
-cd internmatch
-npm install
-```
-
-### 2. Firebase Setup
-
-1. Create a Firebase project at [firebase.google.com](https://firebase.google.com)
-2. Enable Authentication (Email/Password)
-3. Create a Firestore database (Start in test mode for development)
-4. Get your Firebase config from Project Settings
-
-### 3. Environment Configuration
-
-Update `.env.local` with your Firebase credentials:
-
-```env
-NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id
-```
-
-### 4. Run Development Server
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## Demo Accounts
-
-Once you generate demo data:
-
-**Student:**
-- Email: alice@student.com
-- Password: password
-
-**Recruiter:**
-- Email: recruiter1@techcorp.com
-- Password: password
-
-## Project Structure
+## Project structure
 
 ```
 src/
-├── app/                    # Next.js App Router pages
-│   ├── page.tsx           # Landing page
-│   ├── login/             # Login page
-│   ├── signup/            # Sign up page
-│   └── dashboard/         # Main dashboard
-├── components/            # React components
-│   ├── StudentDashboard.tsx
-│   ├── RecruiterDashboard.tsx
-│   ├── JobCard.tsx
-│   ├── ApplicantsView.tsx
-│   └── ...
-├── contexts/              # React contexts
-│   └── AuthContext.tsx    # Authentication context
-├── lib/
-│   ├── firebase.ts        # Firebase config
-│   ├── firebaseOperations.ts  # Database operations
-│   ├── fitScore.ts        # Fit score calculation
-│   └── demoData.ts        # Demo data generation
-└── types/                 # TypeScript types
-    └── index.ts           # Shared types
+  app/            pages: home, login, signup, dashboard
+  components/     student and recruiter dashboards, job cards, applicants, inbox
+  contexts/       authentication state
+  lib/            Firebase setup, Firestore operations, fit score, demo data
+  types/          shared TypeScript types
+firestore.rules   security rules for production
 ```
 
-## Key Features Breakdown
+## Run it locally
 
-### Fit Score Algorithm
-
-The fit score (0-100) is calculated based on:
-- **Skills Match (40%):** Percentage of job requirements matching student skills
-- **Location Match (30%):** Exact location match
-- **Role Preference (30%):** Job title match with student's preferred roles
-
-### Real-time Features
-
-- Live profile updates using Firestore
-- Real-time messaging with ordered message display
-- Automatic application status updates
-- Live applicant ranking by fit score
-
-### Demo Data
-
-Click "Generate Demo Data" on recruiter dashboard to instantly populate:
-- 4 sample students
-- 3 sample recruiters
-- 6 sample internship listings
-- 7 sample applications
-
-## Deployment to Vercel
-
-### 1. Push to GitHub
+Requirements: Node.js 18+ and a Firebase project (the free tier is enough) with **Email/Password** authentication and a **Firestore** database enabled.
 
 ```bash
-git remote add origin https://github.com/yourusername/internmatch.git
-git push -u origin main
+npm install
+cp .env.example .env.local   # then paste your Firebase web config
+npm run dev                  # http://localhost:3000
 ```
 
-### 2. Deploy to Vercel
+Sign up as a recruiter and click **Generate demo data** to fill the app with sample students, companies and offers.
 
-1. Visit [vercel.com](https://vercel.com)
-2. Connect your GitHub account
-3. Import the internmatch repository
-4. Add environment variables from `.env.local`
-5. Click Deploy
+## What I'd improve next
 
-Your app will be live at `internmatch.vercel.app`
-
-## Firestore Security Rules
-
-For production, update your Firestore rules:
-
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{document=**} {
-      allow read, write: if request.auth.uid != null;
-    }
-    match /jobs/{document=**} {
-      allow read: if request.auth.uid != null;
-      allow write: if request.auth.uid != null && 
-                      resource.data.recruiterId == request.auth.token.email;
-    }
-    match /applications/{document=**} {
-      allow read, write: if request.auth.uid != null;
-    }
-    match /messages/{document=**} {
-      allow read, write: if request.auth.uid != null;
-    }
-  }
-}
-```
-
-## Development Tips
-
-### Adding New Features
-
-1. Update types in `src/types/index.ts`
-2. Add Firestore operations in `src/lib/firebaseOperations.ts`
-3. Create components in `src/components/`
-4. Update dashboard views as needed
-
-### Testing
-
-- Use demo data to quickly test workflows
-- Test with different user roles (student vs recruiter)
-- Check real-time updates across multiple browser windows
-
-## Future Enhancements
-
-- Advanced ML-based fit scoring
-- Video interview integration
-- Application analytics dashboard
-- Email notifications
-- Social authentication (Google, LinkedIn)
-- Internship reviews and ratings
-- Calendar integration for interviews
-
-## Troubleshooting
-
-**Auth errors:** Check `.env.local` Firebase config
-**Firestore errors:** Ensure test mode enabled or rules configured
-**Deployment issues:** Check Vercel environment variables
-
-## License
-
-MIT
-
-## Support
-
-For issues and feature requests, please create a GitHub issue.
-
----
-
-Built with ❤️ for connecting talent with opportunities
-# Deployed
+- Match skills with embeddings instead of keyword overlap, so "ML" and "machine learning" count as the same skill
+- Tighten the Firestore rules so applications and messages are only readable by the student and recruiter involved
+- Real-time updates on the inbox and application status
